@@ -105,9 +105,6 @@ export default function MonthCalendar({
             >
               <div className="calCellTop">
                 <div className="calDay">{day}</div>
-                {finishedBooks.length ? (
-                  <span className="calFinishMark" title={t("calendar.finishedBook")} />
-                ) : null}
               </div>
 
               {hasCheckin ? (
