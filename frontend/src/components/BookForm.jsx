@@ -3,6 +3,7 @@ import { apiJson, uploadCover } from "../api.js";
 import { bookStatusOptions } from "../bookStatus.js";
 import { useLocale } from "../i18n/LocaleContext.jsx";
 import SelectMenu from "./SelectMenu.jsx";
+import SuggestInput from "./SuggestInput.jsx";
 
 export default function BookForm({ onCreated, onDirtyChange }) {
   const { t } = useLocale();
@@ -78,19 +79,19 @@ export default function BookForm({ onCreated, onDirtyChange }) {
     <form className="form" onSubmit={submit}>
       <div className="formRow">
         <label className="label">{t("common.author")}</label>
-        <input className="input" value={author} onChange={(e) => setAuthor(e.target.value)} required />
+        <SuggestInput field="author" value={author} onChange={setAuthor} required />
       </div>
       <div className="formRow">
         <label className="label">{t("common.title")}</label>
-        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <SuggestInput field="title" value={title} onChange={setTitle} required />
       </div>
       <div className="grid2">
         <div className="formRow">
           <label className="label">{t("common.series")}</label>
-          <input
-            className="input"
+          <SuggestInput
+            field="series"
             value={series}
-            onChange={(e) => setSeries(e.target.value)}
+            onChange={setSeries}
             placeholder={t("common.optional")}
           />
         </div>

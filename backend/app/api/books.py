@@ -5,8 +5,9 @@ from __future__ import annotations
 import os
 from datetime import date
 from pathlib import Path
+from typing import Literal
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -20,6 +21,13 @@ from backend.app.utils import clamp_int
 
 
 router = APIRouter(prefix="/api/books", tags=["books"])
+
+SuggestField = Literal["author", "title", "series"]
+_SUGGEST_COLUMNS = {
+    "author": Book.author,
+    "title": Book.title,
+    "series": Book.series,
+}
 
 
 def _require_book(db: Session, book_id: int) -> Book:
@@ -129,6 +137,31 @@ def create_book(payload: BookCreate, db: Session = Depends(db_session)) -> BookO
     db.commit()
     db.refresh(book)
     return _book_to_out_from_db(db, book)
+
+
+@router.get("/suggest", response_model=list[str])
+def suggest_book_field(
+    field: SuggestField,
+    q: str = Query(default="", max_length=256),
+    limit: int = Query(default=12, ge=1, le=50),
+    db: Session = Depends(db_session),
+) -> list[str]:
+    """Prefix suggestions for author/title/series (case-insensitive)."""
+    query = q.strip()
+    if not query:
+        return []
+
+    column = _SUGGEST_COLUMNS[field]
+    stmt = (
+        select(column)
+        .where(column.is_not(None))
+        .where(func.trim(column) != "")
+        .where(column.ilike(f"{query}%"))
+        .distinct()
+        .order_by(column.asc())
+        .limit(limit)
+    )
+    return [value for (value,) in db.execute(stmt).all() if value]
 
 
 @router.get("/{book_id}", response_model=BookOut)

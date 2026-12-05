@@ -1062,6 +1062,12 @@ select.input option:hover{
   border-radius:999px;
 }
 
+.suggestInput{
+  position:relative;
+  width:100%;
+  min-width:0;
+}
+
 .textarea{resize: vertical}
 .label{
   font-size:var(--text-secondary-size);
