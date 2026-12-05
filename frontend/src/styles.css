@@ -79,11 +79,11 @@
   --cal-streak-border:rgba(162,156,235,.72);
   --cal-connected-bg:var(--cal-streak-bg);
   --cal-connected-border:var(--cal-streak-border);
-  --cal-finished-bg:rgba(110,200,160,.16);
-  --cal-finished-border:rgba(110,200,160,.42);
+  --cal-finished-bg:rgba(110,200,160,.30);
+  --cal-finished-border:rgba(110,200,160,.58);
   --cal-legend-checkin:var(--cal-checkin-bg);
   --cal-legend-streak:var(--cal-streak-bg);
-  --cal-legend-finished:rgba(110,200,160,.45);
+  --cal-legend-finished:rgba(110,200,160,.55);
   --goal-missed-bg:rgba(232,110,110,.16);
   --goal-missed-border:rgba(232,110,110,.48);
   --status-planned-rgb:110,178,230;
@@ -142,11 +142,11 @@
   --cal-streak-border:rgba(98,90,182,.62);
   --cal-connected-bg:var(--cal-streak-bg);
   --cal-connected-border:var(--cal-streak-border);
-  --cal-finished-bg:rgba(38,118,82,.12);
-  --cal-finished-border:rgba(38,118,82,.38);
+  --cal-finished-bg:rgba(56,168,118,.24);
+  --cal-finished-border:rgba(40,140,96,.50);
   --cal-legend-checkin:var(--cal-checkin-bg);
   --cal-legend-streak:var(--cal-streak-bg);
-  --cal-legend-finished:rgba(38,118,82,.40);
+  --cal-legend-finished:rgba(56,168,118,.42);
   --goal-missed-bg:rgba(196,64,64,.12);
   --goal-missed-border:rgba(176,48,48,.42);
   --status-planned-rgb:42,128,196;
@@ -1060,6 +1060,12 @@ select.input option:hover{
 .selectMenuList::-webkit-scrollbar-thumb{
   background:var(--surface-4);
   border-radius:999px;
+}
+
+.suggestInput{
+  position:relative;
+  width:100%;
+  min-width:0;
 }
 
 .textarea{resize: vertical}
@@ -2171,13 +2177,6 @@ select.input option:hover{
   font-size:10px;
   color:var(--muted);
 }
-.calFinishMark{
-  width:8px;
-  height:8px;
-  border-radius:999px;
-  background:rgba(var(--success-rgb),.9);
-  flex:0 0 auto;
-}
 .calCell:hover{border-color:var(--accent-border)}
 .calEmpty{
   cursor:default;
@@ -2193,14 +2192,6 @@ select.input option:hover{
   background:var(--cal-checkin-bg);
   border-color:var(--cal-checkin-border);
 }
-.calFinished{
-  background:var(--cal-finished-bg);
-  border-color:var(--cal-finished-border);
-}
-.calCheckin.calFinished{
-  background:var(--cal-checkin-bg);
-  border-color:var(--cal-checkin-border);
-}
 .calStreak{
   background:var(--cal-streak-bg);
   border-color:var(--cal-streak-border);
@@ -2209,11 +2200,13 @@ select.input option:hover{
   background:var(--cal-connected-bg);
   border-color:var(--cal-connected-border);
 }
-/* Серия важнее зелёной заливки — завершение книги остаётся по зелёной точке */
+/* Завершение книги важнее отметки чтения / серии */
+.calFinished,
+.calCheckin.calFinished,
 .calStreak.calFinished,
 .calConnected.calFinished{
-  background:var(--cal-streak-bg);
-  border-color:var(--cal-streak-border);
+  background:var(--cal-finished-bg);
+  border-color:var(--cal-finished-border);
 }
 .calToday{
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.16), 0 0 0 3px var(--surface-3);
@@ -2244,19 +2237,8 @@ select.input option:hover{
   border-color:var(--cal-streak-border);
 }
 .calLegendSwatchFinished{
-  position:relative;
   background:var(--cal-legend-finished);
   border-color:var(--cal-finished-border);
-}
-.calLegendSwatchFinished::after{
-  content:"";
-  position:absolute;
-  top:2px;
-  right:2px;
-  width:5px;
-  height:5px;
-  border-radius:999px;
-  background:rgba(var(--success-rgb),.95);
 }
 .calRuns{
   margin-top:16px;
