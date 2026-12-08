@@ -2700,6 +2700,111 @@ select.input option:hover{
   box-shadow: 0 30px 120px var(--modal-shadow);
 }
 .modalForm{width:min(640px, 100%)}
+.bookFormDescRow{
+  display:grid;
+  grid-template-columns:80px minmax(0, 1fr);
+  gap:12px;
+  align-items:end;
+}
+.bookFormCoverWrap{
+  position:relative;
+  width:80px;
+  flex:0 0 auto;
+}
+.bookFormCoverPreview{
+  width:80px;
+  height:116px;
+  padding:0;
+  border-radius:10px;
+  border:1px solid var(--border-faint);
+  background:var(--cover-placeholder-bg);
+  overflow:hidden;
+  cursor:pointer;
+  display:block;
+  isolation:isolate;
+  contain:paint;
+}
+.bookFormCoverPreview:hover:not(:disabled){
+  border-color:rgba(var(--accent-rgb),.35);
+}
+.bookFormCoverPreview:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+.bookFormCoverImage{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.bookFormCoverStub{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--muted);
+  font-size:var(--text-body-size);
+}
+.bookFormCoverClear{
+  position:absolute;
+  top:4px;
+  right:4px;
+  width:22px;
+  height:22px;
+  padding:0;
+  border-radius:999px;
+  border:1px solid var(--border-soft);
+  background:var(--popover-bg);
+  color:var(--text);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:var(--text-button-weight);
+  line-height:1;
+  box-shadow:0 4px 14px var(--modal-shadow);
+  z-index:1;
+}
+.bookFormCoverClear:hover:not(:disabled){
+  border-color:rgba(var(--accent-rgb),.35);
+  background:var(--surface-2);
+}
+.bookFormCoverClear:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+.bookFormDescField{
+  min-width:0;
+}
+.bookFormDescTextarea{
+  min-height:116px;
+  max-height:116px;
+  height:116px;
+  resize:none;
+}
+.bookFormActions{
+  justify-content:space-between;
+  gap:12px;
+  margin-top:2px;
+}
+.bookFormCoverBtn{
+  flex:0 0 auto;
+}
+.bookFormCoverBtnInner{
+  display:grid;
+  justify-items:center;
+}
+.bookFormCoverBtnInner > *{
+  grid-area:1 / 1;
+}
+.bookFormCoverBtnSizer{
+  visibility:hidden;
+  pointer-events:none;
+  white-space:nowrap;
+}
 .modalHeader{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom: 12px}
 
 @media (min-width: 1500px){

@@ -17,8 +17,24 @@ export default function BookForm({ onCreated, onDirtyChange }) {
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState("planned");
   const [cover, setCover] = useState(null);
+  const [coverPreviewUrl, setCoverPreviewUrl] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!cover) {
+      setCoverPreviewUrl(null);
+      return undefined;
+    }
+    const url = URL.createObjectURL(cover);
+    setCoverPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [cover]);
+
+  function clearCover() {
+    setCover(null);
+    if (coverInputRef.current) coverInputRef.current.value = "";
+  }
 
   const dirty = useMemo(
     () =>
@@ -132,28 +148,71 @@ export default function BookForm({ onCreated, onDirtyChange }) {
         <label className="label">{t("common.status")}</label>
         <SelectMenu value={status} onChange={setStatus} options={bookStatusOptions(t)} />
       </div>
-      <div className="formRow">
-        <label className="label">{t("common.shortDescription")}</label>
-        <textarea className="textarea" value={description} onChange={(e) => setDescription(e.target.value)} />
-      </div>
-      <div className="grid2">
-        <div className="formRow formRowRight">
-          <input
-            ref={coverInputRef}
-            className="fileInputHidden"
-            type="file"
-            accept="image/*"
-            onChange={(e) => setCover(e.target.files?.[0] || null)}
+      <div className="bookFormDescRow">
+        <input
+          ref={coverInputRef}
+          className="fileInputHidden"
+          type="file"
+          accept="image/*"
+          onChange={(e) => setCover(e.target.files?.[0] || null)}
+        />
+        <div className="bookFormCoverWrap">
+          <button
+            type="button"
+            className="bookFormCoverPreview"
+            disabled={busy}
+            onClick={() => coverInputRef.current?.click()}
+            aria-label={cover ? t("library.changeCover") : t("library.uploadCover")}
+          >
+            {coverPreviewUrl ? (
+              <img src={coverPreviewUrl} alt="" className="bookFormCoverImage" />
+            ) : (
+              <span className="bookFormCoverStub">—</span>
+            )}
+          </button>
+          {coverPreviewUrl ? (
+            <button
+              type="button"
+              className="bookFormCoverClear"
+              disabled={busy}
+              onClick={clearCover}
+              aria-label={t("library.removeCover")}
+            >
+              ×
+            </button>
+          ) : null}
+        </div>
+        <div className="formRow bookFormDescField">
+          <label className="label">{t("common.shortDescription")}</label>
+          <textarea
+            className="textarea bookFormDescTextarea"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
           />
-          <button type="button" className="btn" onClick={() => coverInputRef.current?.click()}>
-            {t("library.uploadCover")}
-          </button>
         </div>
-        <div className="formRow formRowRight">
-          <button className="btn" disabled={busy}>
-            {busy ? t("common.saving") : t("library.addBook")}
-          </button>
-        </div>
+      </div>
+      <div className="row bookFormActions">
+        <button
+          type="button"
+          className="btn bookFormCoverBtn"
+          disabled={busy}
+          onClick={() => coverInputRef.current?.click()}
+        >
+          <span className="bookFormCoverBtnInner">
+            <span className="bookFormCoverBtnSizer" aria-hidden="true">
+              {t("library.uploadCover")}
+            </span>
+            <span className="bookFormCoverBtnSizer" aria-hidden="true">
+              {t("library.changeCover")}
+            </span>
+            <span>
+              {cover ? t("library.changeCover") : t("library.uploadCover")}
+            </span>
+          </span>
+        </button>
+        <button className="btn" disabled={busy}>
+          {busy ? t("common.saving") : t("library.addBook")}
+        </button>
       </div>
       {error ? <div className="error">{error}</div> : null}
     </form>
