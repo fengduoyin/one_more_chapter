@@ -1756,7 +1756,121 @@ select.input option:hover{
   margin-top:10px;
 }
 .bookDetailQuickCheckinPreview{font-size:var(--text-secondary-size); font-weight:var(--text-secondary-weight); margin-top:4px}
-.bookDetailQuickCheckinActions{justify-content:flex-end}
+.bookDetailQuickCheckinActions{
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.bookDetailQuickCheckinActions .dayPicker{flex:0 0 auto}
+.dayPicker{position:relative; display:inline-flex; align-items:center}
+.dayPickerTrigger{
+  white-space:nowrap;
+}
+.dayPickerTriggerActive{
+  border-color:var(--accent-border-strong);
+  background:var(--accent-medium);
+  color:var(--text);
+}
+.dayPickerOpen .dayPickerTrigger{
+  border-color:rgba(var(--accent-rgb),.35);
+  background:rgba(var(--accent-rgb),.08);
+}
+.dayPickerPortal{
+  position:fixed;
+  z-index:2200;
+}
+.dayPickerPanel{
+  width:280px;
+  padding:12px;
+  border-radius:14px;
+  border:1px solid var(--border-soft);
+  background:var(--popover-bg);
+  box-shadow:0 18px 60px var(--modal-shadow);
+}
+.dayPickerMonthNav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:10px;
+}
+.dayPickerNavBtn{
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  border:1px solid var(--border-faint);
+  background:var(--surface-1);
+  color:var(--text);
+  cursor:pointer;
+  font-size:18px;
+  line-height:1;
+}
+.dayPickerNavBtn:hover{border-color:rgba(var(--accent-rgb),.35)}
+.dayPickerMonthLabel{
+  font-size:var(--text-section-title-size);
+  font-weight:var(--text-section-title-weight);
+  text-align:center;
+}
+.dayPickerWeek,
+.dayPickerGrid{
+  display:grid;
+  grid-template-columns:repeat(7, minmax(0, 1fr));
+  gap:4px;
+}
+.dayPickerWeek{margin-bottom:6px}
+.dayPickerWeekday{
+  text-align:center;
+  font-size:11px;
+  font-weight:var(--text-secondary-weight);
+  color:var(--muted);
+  padding:2px 0;
+}
+.dayPickerCell{
+  min-height:34px;
+  border-radius:10px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--text);
+  cursor:pointer;
+  font-family:inherit;
+  font-size:13px;
+  line-height:1;
+}
+.dayPickerEmpty{pointer-events:none}
+.dayPickerCell:hover{
+  border-color:rgba(var(--accent-rgb),.25);
+  background:var(--surface-1);
+}
+.dayPickerToday{
+  border-color:var(--accent-border);
+  background:rgba(var(--accent-rgb),.08);
+}
+.dayPickerSelected,
+.dayPickerSelected:hover{
+  border-color:var(--accent-border-strong);
+  background:var(--accent-medium);
+  color:var(--text);
+}
+.dayPickerFooter{
+  display:flex;
+  justify-content:center;
+  margin-top:10px;
+}
+.dayPickerTodayBtn{
+  padding:6px 12px;
+  border-radius:10px;
+  border:1px solid var(--border-faint);
+  background:var(--surface-1);
+  color:var(--text);
+  cursor:pointer;
+  font-family:inherit;
+  font-size:var(--text-secondary-size);
+  font-weight:var(--text-button-weight);
+}
+.dayPickerTodayBtn:hover{
+  border-color:rgba(var(--accent-rgb),.35);
+  background:rgba(var(--accent-rgb),.08);
+}
 .bookDetailTimeRow{
   display:grid;
   grid-template-columns:minmax(0, 1fr) minmax(11rem, 1.15fr);

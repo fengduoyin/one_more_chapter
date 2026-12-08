@@ -10,6 +10,7 @@ import {
 import { useLocale } from "../i18n/LocaleContext.jsx";
 import ConfirmDialog from "./ConfirmDialog.jsx";
 import BookCoverThumb from "./BookCoverThumb.jsx";
+import DayPicker from "./DayPicker.jsx";
 import { ClockIcon } from "./MetaIcon.jsx";
 import ReadingTimer from "./ReadingTimer.jsx";
 
@@ -33,6 +34,7 @@ export default function BookDetail({ book, onClose, onChanged, onDeleted }) {
   const [quickCheckinMode, setQuickCheckinMode] = useState("percent");
   const [quickCheckinValue, setQuickCheckinValue] = useState("");
   const [quickCheckinMinutes, setQuickCheckinMinutes] = useState("");
+  const [quickCheckinDay, setQuickCheckinDay] = useState(() => isoDate(new Date()));
   const [editing, setEditing] = useState(false);
   const [author, setAuthor] = useState(book.author);
   const [title, setTitle] = useState(book.title);
@@ -60,6 +62,10 @@ export default function BookDetail({ book, onClose, onChanged, onDeleted }) {
     setStartDate(next.startDate);
     setEndDate(next.endDate);
   }, [book]);
+
+  useEffect(() => {
+    setQuickCheckinDay(isoDate(new Date()));
+  }, [book.id]);
 
   const baseline = useMemo(() => bookFormState(book), [book]);
   const isEditDirty = useMemo(() => {
@@ -147,7 +153,7 @@ export default function BookDetail({ book, onClose, onChanged, onDeleted }) {
       const minutesRaw = quickCheckinMinutes.trim();
       const payload = {
         record_checkin: true,
-        day: isoDate(new Date()),
+        day: quickCheckinDay || isoDate(new Date()),
         reading_minutes: minutesRaw ? Number(minutesRaw) : null
       };
       if (quickCheckinMode === "percent") {
@@ -588,6 +594,11 @@ export default function BookDetail({ book, onClose, onChanged, onDeleted }) {
                 </div>
               </div>
               <div className="row bookDetailQuickCheckinActions">
+                <DayPicker
+                  value={quickCheckinDay}
+                  onChange={setQuickCheckinDay}
+                  disabled={busy}
+                />
                 <button type="submit" className="btn" disabled={busy}>
                   {busy ? t("common.saving") : t("bookDetail.saveToCalendar")}
                 </button>
