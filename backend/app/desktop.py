@@ -181,7 +181,8 @@ def _save_window_state(root: Path, state: dict) -> None:
 
 
 def _attach_window_state_persistence(window, root: Path, initial: dict) -> None:
-    """Remember size/position between launches."""
+    """Remember size/position between launches."""    
+    min_w, min_h = 960, 640
     state = {
         "width": int(initial["width"]),
         "height": int(initial["height"]),
@@ -189,7 +190,11 @@ def _attach_window_state_persistence(window, root: Path, initial: dict) -> None:
         "y": initial.get("y"),
         "maximized": bool(initial.get("maximized", False)),
     }
+    normal_w = int(state["width"])
+    normal_h = int(state["height"])
+    ignore_resize_until = 0.0
     save_timer: threading.Timer | None = None
+    reassert_timers: list[threading.Timer] = []
     lock = threading.Lock()
 
     def flush() -> None:
@@ -208,18 +213,54 @@ def _attach_window_state_persistence(window, root: Path, initial: dict) -> None:
             save_timer.daemon = True
             save_timer.start()
 
-    def on_resized(width: int | None = None, height: int | None = None) -> None:
-        if state["maximized"]:
+    def _is_minimized() -> bool:
+        try:
+            return bool(getattr(window, "minimized", False))
+        except Exception:
+            return False
+
+    def _arm_restore_guard() -> None:
+        nonlocal ignore_resize_until
+        ignore_resize_until = time.time() + 0.4
+
+    def _apply_normal_size() -> None:
+        if state["maximized"] or _is_minimized():
             return
-        state["width"] = int(width if width is not None else window.width)
-        state["height"] = int(height if height is not None else window.height)
+        try:
+            cur_w, cur_h = int(window.width), int(window.height)
+        except Exception:
+            return
+        if cur_w == normal_w and cur_h == normal_h:
+            return
+        try:
+            window.resize(normal_w, normal_h)
+        except Exception as exc:  # noqa: BLE001
+            print(f"Window size reassert skipped: {exc}", flush=True)
+
+    def _snapshot_position() -> None:
+        state["x"] = int(window.x) if window.x is not None else None
+        state["y"] = int(window.y) if window.y is not None else None
+
+    def on_resized(width: int | None = None, height: int | None = None) -> None:
+        nonlocal normal_w, normal_h
+        if state["maximized"] or _is_minimized():
+            return
+        if time.time() < ignore_resize_until:
+            _apply_normal_size()
+            return
+        next_w = int(width if width is not None else window.width)
+        next_h = int(height if height is not None else window.height)
+        if next_w < min_w or next_h < min_h:
+            return
+        state["width"] = next_w
+        state["height"] = next_h
+        normal_w, normal_h = next_w, next_h
         schedule_save()
 
     def on_moved() -> None:
-        if state["maximized"]:
+        if state["maximized"] or _is_minimized() or time.time() < ignore_resize_until:
             return
-        state["x"] = int(window.x) if window.x is not None else None
-        state["y"] = int(window.y) if window.y is not None else None
+        _snapshot_position()
         schedule_save()
 
     def on_maximized() -> None:
@@ -228,20 +269,31 @@ def _attach_window_state_persistence(window, root: Path, initial: dict) -> None:
 
     def on_restored() -> None:
         state["maximized"] = False
-        state["width"] = int(window.width)
-        state["height"] = int(window.height)
-        state["x"] = int(window.x) if window.x is not None else None
-        state["y"] = int(window.y) if window.y is not None else None
+        _arm_restore_guard()
+        _apply_normal_size()
+        state["width"] = normal_w
+        state["height"] = normal_h
+        _snapshot_position()
         schedule_save()
 
+        with lock:
+            for timer in reassert_timers:
+                timer.cancel()
+            reassert_timers.clear()
+            for delay in (0.05, 0.15, 0.3):
+                timer = threading.Timer(delay, _apply_normal_size)
+                timer.daemon = True
+                timer.start()
+                reassert_timers.append(timer)
+
     def on_closing() -> None:
-        if not state["maximized"]:
-            state["width"] = int(window.width)
-            state["height"] = int(window.height)
-            state["x"] = int(window.x) if window.x is not None else None
-            state["y"] = int(window.y) if window.y is not None else None
+        if not state["maximized"] and not _is_minimized():
+            state["width"] = normal_w
+            state["height"] = normal_h
+            _snapshot_position()
         flush()
 
+    window.events.restored._internal.append(_arm_restore_guard)
     window.events.resized += on_resized
     window.events.moved += on_moved
     window.events.maximized += on_maximized
