@@ -38,8 +38,12 @@ Pop-Location
 $venv = Join-Path $Root ".venv-win-build"
 if (-not (Test-Path $venv)) {
   py -3.13 -m venv $venv
-  & "$venv\Scripts\pip.exe" install -r backend\requirements.txt -r packaging\requirements-portable.txt
 }
+# Archive installs of pywebview need a pretend version (no .git metadata).
+# Unique pretend version so pip upgrades when the pinned commit changes.
+$env:SETUPTOOLS_SCM_PRETEND_VERSION = "6.3.0.dev1927"
+Write-Host "Installing portable Python deps…"
+& "$venv\Scripts\pip.exe" install -r backend\requirements.txt -r packaging\requirements-portable.txt
 
 if (Test-Path $DistDir) { Remove-Item -Recurse -Force $DistDir }
 if (Test-Path $PyiDist) { Remove-Item -Recurse -Force $PyiDist }

@@ -313,6 +313,75 @@ def _stop_uvicorn(server) -> None:
     server.should_exit = True
 
 
+class _WindowApi:
+    """JS bridge for custom title-bar controls in a frameless window."""
+
+    def __init__(self) -> None:
+        self._window = None
+
+    def bind(self, window) -> None:
+        self._window = window
+
+    def minimize(self) -> None:
+        if self._window is not None:
+            self._window.minimize()
+
+    def toggle_maximize(self) -> bool:
+        if self._window is None:
+            return False
+        if self._window.maximized:
+            self._window.restore()
+            return False
+        self._window.maximize()
+        return True
+
+    def is_maximized(self) -> bool:
+        return bool(self._window is not None and self._window.maximized)
+
+    def close(self) -> None:
+        if self._window is not None:
+            self._window.destroy()
+
+
+def _notify_js_window_state(window, maximized: bool) -> None:
+    try:
+        flag = "true" if maximized else "false"
+        window.evaluate_js(
+            "window.dispatchEvent(new CustomEvent('omc-window-state',"
+            f"{{detail:{{maximized:{flag}}}}}))"
+        )
+    except Exception:
+        pass
+
+
+def _apply_windows_rounded_corners(window) -> None:
+    """Force Win11 system corner radius on frameless windows (DWMWCP_ROUND)."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        native = getattr(window, "native", None)
+        handle = getattr(native, "Handle", None)
+        if handle is None:
+            return
+        hwnd = int(handle.ToInt32())
+
+        # https://learn.microsoft.com/windows/win32/api/dwmapi/ne-dwmapi-dwm_window_corner_preference
+        dwmwa_window_corner_preference = 33
+        dwmwcp_round = 2
+        value = wintypes.DWORD(dwmwcp_round)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(
+            wintypes.HWND(hwnd),
+            dwmwa_window_corner_preference,
+            ctypes.byref(value),
+            ctypes.sizeof(value),
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"Rounded corners skipped: {exc}", flush=True)
+
+
 def _open_native_window(url: str, root: Path) -> bool:
     """Open pywebview window. Returns False if native UI is unavailable."""
     import traceback
@@ -337,6 +406,7 @@ def _open_native_window(url: str, root: Path) -> bool:
         storage_path = root / "data" / "webview"
         storage_path.mkdir(parents=True, exist_ok=True)
 
+        api = _WindowApi()
         window = webview.create_window(
             "One More Chapter",
             url,
@@ -346,9 +416,28 @@ def _open_native_window(url: str, root: Path) -> bool:
             y=geometry["y"],
             maximized=geometry["maximized"],
             min_size=(960, 640),
-            background_color="#111111",
+            background_color="#14141c",
+            frameless=True,
+            easy_drag=False,
+            shadow=True,
+            js_api=api,
         )
+        api.bind(window)
         _attach_window_state_persistence(window, root, geometry)
+
+        def on_shown() -> None:
+            _apply_windows_rounded_corners(window)
+
+        def on_maximized() -> None:
+            _notify_js_window_state(window, True)
+
+        def on_restored() -> None:
+            _apply_windows_rounded_corners(window)
+            _notify_js_window_state(window, False)
+
+        window.events.shown += on_shown
+        window.events.maximized += on_maximized
+        window.events.restored += on_restored
 
         # Persist theme/locale localStorage across launches (private_mode defaults to True).
         start_kwargs = {

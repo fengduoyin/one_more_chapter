@@ -25,6 +25,13 @@ export const messages = {
       light: "Светлая тема",
       dark: "Тёмная тема"
     },
+    window: {
+      controls: "Управление окном",
+      minimize: "Свернуть",
+      maximize: "Развернуть",
+      restore: "Восстановить",
+      close: "Закрыть"
+    },
     common: {
       close: "Закрыть",
       cancel: "Отмена",
@@ -307,6 +314,13 @@ export const messages = {
       enableDark: "Switch to dark theme",
       light: "Light theme",
       dark: "Dark theme"
+    },
+    window: {
+      controls: "Window controls",
+      minimize: "Minimize",
+      maximize: "Maximize",
+      restore: "Restore",
+      close: "Close"
     },
     common: {
       close: "Close",

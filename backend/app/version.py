@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 # Bump this when assembling a new portable/Docker build.
-APP_VERSION = "v1.2.1"
+APP_VERSION = "v1.2.2"
 GITHUB_REPO = "fengduoyin/one_more_chapter"
 
 _VERSION_RE = re.compile(r"[0-9]+")
