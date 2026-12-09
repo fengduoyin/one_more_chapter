@@ -68,6 +68,9 @@ docker run --rm \
     mkdir -p /tmp/runtime-root
     chmod 700 /tmp/runtime-root
     . /opt/mkuserwineprefix
+    # Archive installs of pywebview need a pretend version (no .git metadata).
+    # Unique pretend version so pip upgrades when the pinned commit changes.
+    export SETUPTOOLS_SCM_PRETEND_VERSION=6.3.0.dev1927
     wine python -m pip install -q -r backend/requirements.txt -r packaging/requirements-portable.txt
     wine python -m PyInstaller --noconfirm --clean \
       --distpath Z:/src/dist/pyi-dist-win \

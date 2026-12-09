@@ -25,6 +25,13 @@ export const messages = {
       light: "Светлая тема",
       dark: "Тёмная тема"
     },
+    window: {
+      controls: "Управление окном",
+      minimize: "Свернуть",
+      maximize: "Развернуть",
+      restore: "Восстановить",
+      close: "Закрыть"
+    },
     common: {
       close: "Закрыть",
       cancel: "Отмена",
@@ -108,6 +115,7 @@ export const messages = {
       pagesTotal: "Всего страниц",
       uploadCover: "Добавить обложку",
       changeCover: "Сменить обложку",
+      removeCover: "Убрать обложку",
       coverHint: "Обложку можно добавить сейчас или позже — в карточке книги.",
       createError: "Не получилось добавить книгу",
       deleteBook: "Удалить книгу",
@@ -125,8 +133,9 @@ export const messages = {
       finish: "Прочитано",
       abandon: "Бросить",
       quickCheckin: "Быстрая запись",
-      quickCheckinHint: "Отметить, сколько прочитали сегодня",
+      quickCheckinHint: "Отметить, сколько прочитали",
       readPercent: "Прочитано, %",
+      chooseDate: "Выбрать дату",
       saveToCalendar: "Сохранить в календарь",
       timerStart: "Старт",
       timerStop: "Стоп",
@@ -306,6 +315,13 @@ export const messages = {
       light: "Light theme",
       dark: "Dark theme"
     },
+    window: {
+      controls: "Window controls",
+      minimize: "Minimize",
+      maximize: "Maximize",
+      restore: "Restore",
+      close: "Close"
+    },
     common: {
       close: "Close",
       cancel: "Cancel",
@@ -389,6 +405,7 @@ export const messages = {
       pagesTotal: "Total pages",
       uploadCover: "Add cover",
       changeCover: "Change cover",
+      removeCover: "Remove cover",
       coverHint: "You can add a cover now, or later in the book card.",
       createError: "Couldn't add the book",
       deleteBook: "Delete book",
@@ -406,8 +423,9 @@ export const messages = {
       finish: "Mark as finished",
       abandon: "Drop",
       quickCheckin: "Quick entry",
-      quickCheckinHint: "Log how much you read today",
+      quickCheckinHint: "Log how much you read",
       readPercent: "Read (%)",
+      chooseDate: "Choose date",
       saveToCalendar: "Save to calendar",
       timerStart: "Start",
       timerStop: "Stop",

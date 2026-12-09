@@ -8,6 +8,7 @@ import GoalsTab from "./components/GoalsTab.jsx";
 import LibraryPanel from "./components/LibraryPanel.jsx";
 import LocaleToggle from "./components/LocaleToggle.jsx";
 import StatisticsPanel from "./components/StatisticsPanel.jsx";
+import DesktopTitleBar from "./components/DesktopTitleBar.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
 import { useLocale } from "./i18n/LocaleContext.jsx";
 import brandLogo from "./assets/brand/logo_icon.png";
@@ -66,6 +67,7 @@ export default function App() {
 
   return (
     <div className="page">
+      <DesktopTitleBar />
       <header className="header appHeader">
         <div className="brandBlock">
           <img className="brandLogo" src={brandLogo} alt="" />

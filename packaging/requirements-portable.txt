@@ -1,4 +1,7 @@
 # Extra deps for Windows portable build / local desktop run (on top of backend/requirements.txt).
-pywebview==5.4
+#
+# pywebview: pin PR #1927 tip (frameless resize + hide white top strip) until merged/released.
+# Archive URL avoids needing git in Wine/CI. Build scripts set SETUPTOOLS_SCM_PRETEND_VERSION=6.3.0.dev1927.
+pywebview @ https://github.com/r0x0r/pywebview/archive/7e615b0f99012555ad80fb6baff45b0983565ac3.zip
 pythonnet==3.0.5
 pyinstaller==6.11.1

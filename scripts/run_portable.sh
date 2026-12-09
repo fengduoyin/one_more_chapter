@@ -30,8 +30,10 @@ fi
 run_with_venv() {
   if [[ ! -d .venv ]]; then
     python3 -m venv .venv
-    .venv/bin/pip install -q -r backend/requirements.txt -r packaging/requirements-portable.txt
   fi
+  # Archive installs of pywebview need a pretend version (no .git metadata).
+  export SETUPTOOLS_SCM_PRETEND_VERSION="${SETUPTOOLS_SCM_PRETEND_VERSION:-6.3.0.dev1927}"
+  .venv/bin/pip install -q -r backend/requirements.txt -r packaging/requirements-portable.txt
   exec .venv/bin/python -m backend.app.desktop
 }
 
